@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Íconos "Pixel Mono - Free" de Streamline (CC BY 4.0, https://streamlinehq.com): solo los que usa la app.
+         Su grilla es de 21 celdas, así que se ven nítidos a 21 o 42 px (clase .px-icon en style.css). -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+        <symbol id="px-audio" viewBox="0 0 32 32"><path d="m28.185 6.86-3.05 0 0 1.52 3.05 0 0 12.19-3.05 0 0 1.53-1.52 0 0 3.04 1.52 0 0 1.53 3.05 0 0-1.53 1.53 0 0-24.38-4.58 0 0 1.53 3.05 0z"/><path d="M20.565 8.38h4.57v1.53h-4.57Zm0-6.09h4.57v1.52h-4.57Zm-4.57 7.62h4.57v1.52h-4.57Zm0-6.1h4.57v1.53h-4.57Zm-4.57 7.62h4.57v1.52h-4.57Zm0-6.09h4.57v1.52h-4.57Zm-7.62 25.9 3.05 0 0-1.52 1.52 0 0-15.24 3.05 0 0-1.53-3.05 0 0-4.57 3.05 0 0-1.52-4.57 0 0 18.28-3.05 0 0 1.53-1.52 0 0 3.05 1.52 0z"/></symbol>
+        <symbol id="px-video" viewBox="0 0 32 32"><path d="m28.95 13.71 0 1.53 1.52 0 0 13.71-1.52 0 0 1.53 3.05 0 0-16.77z"/><path d="M27.42 27.43h1.53v1.52h-1.53Zm0-12.19h1.53v1.52h-1.53Zm0-10.67h1.53v6.1h-1.53ZM25.9 25.9l0-7.61 1.52 0 0-1.53-1.52 0 0-1.52-1.52 0 0 13.71 1.52 0 0-1.52 1.52 0 0-1.53zm0-15.23h1.52v1.52H25.9Zm0-7.62h1.52v1.52H25.9Zm-1.52 9.14h1.52v1.52h-1.52Zm0-10.67h1.52v1.53h-1.52Zm-1.53 27.43h1.53v1.53h-1.53Z"/><path d="M18.28 13.71h6.1v1.53h-6.1ZM3.04 30.48h19.81V32H3.04ZM19.8 16.76h3.05v3.05H19.8ZM18.28 0h6.1v1.52h-6.1Zm0 10.67h1.52v1.52h3.05v-1.52h1.53V9.14h1.52V6.1h-1.52V4.57h-1.53V3.05H19.8v1.52h-1.52V6.1h-1.52v3.04h1.52ZM19.8 6.1h3.05v3.04H19.8Zm-3.04 6.09 0-1.52-1.53 0 0 1.52-1.52 0 0-1.52-1.52 0 0 1.52-1.53 0 0 1.52 7.62 0 0-1.52zm0-10.67h1.52v1.53h-1.52ZM15.23 25.9l-1.52 0 0-1.52-3.05 0 0 1.52-1.52 0 0-1.52-3.05 0 0 1.52-1.52 0 0-4.57-1.53 0 0 6.1 1.53 0 0 1.52 10.66 0 0-1.52 1.53 0 0-6.1-1.53 0zm0-22.85h1.53v1.52h-1.53Zm-1.52 1.52h1.52v6.1h-1.52Zm-1.52-1.52h1.52v1.52h-1.52Zm-1.53-1.53h1.53v1.53h-1.53ZM4.57 13.71h6.09v1.53H4.57Zm0 6.1h10.66v1.52H4.57ZM4.57 0h6.09v1.52H4.57Zm0 10.67h1.52v1.52h3.05v-1.52h1.52V9.14h1.53V6.1h-1.53V4.57H9.14V3.05H6.09v1.52H4.57V6.1H3.04v3.04h1.53ZM6.09 6.1h3.05v3.04H6.09Zm-3.05 6.09h1.53v1.52H3.04Zm0-10.67h1.53v1.53H3.04ZM1.52 28.95h1.52v1.53H1.52Zm0-15.24h1.52v1.53H1.52Zm0-3.04h1.52v1.52H1.52Zm0-7.62h1.52v1.52H1.52ZM0 15.24h1.52v13.71H0ZM0 4.57h1.52v6.1H0Z"/></symbol>
+        <symbol id="px-folder" viewBox="0 0 32 32"><path d="m30.472 3.045-1.52 0 0-1.52-1.52 0 0-1.53-21.34 0 0 12.2-4.57 0 0 1.52 7.62 0 0-1.52-1.52 0 0-10.67 16.76 0 0 6.09 6.09 0 0 15.24-1.52 0 0 3.05 1.52 0 0 4.57 1.53 0 0-25.9-1.53 0zm-22.85 27.43h22.85v1.52H7.622Z"/><path d="M27.432 19.805h1.52v3.05h-1.52Zm-1.53-3.04h1.53v3.04h-1.53Zm-15.23-1.53h15.23v1.53h-15.23Zm9.14-7.62h1.52v1.53h-1.52Zm-4.57 3.05h4.57v1.53h-4.57Zm-1.53-3.05h1.53v1.53h-1.53Zm-4.57 6.1h1.53v1.52h-1.53Zm-3.05 13.71h1.53v3.05h-1.53Zm-1.52-3.04h1.52v3.04h-1.52Zm-1.52-3.05h1.52v3.05h-1.52Zm-1.53-3.05h1.53v3.05h-1.53Zm-1.52-4.57h1.52v4.57H.002Z"/></symbol>
+        <symbol id="px-download" viewBox="0 0 32 32"><path d="M28.955 25.9h1.52v3.05h-1.52Zm-1.52-3.04h1.52v3.04h-1.52Zm-24.38 6.09 0 1.53 1.52 0 0 1.52 22.86 0 0-1.52 1.52 0 0-1.53zm18.28-19.81h4.57v1.53h-4.57Zm-7.62 16.76h4.57v1.53h-4.57Zm0-22.85h4.57v1.52h-4.57Zm0-3.05h4.57v1.52h-4.57Zm0 13.71-3.05 0 0 1.53 1.53 0 0 1.52 1.52 0 0 1.52 1.53 0 0 1.53 1.52 0 0-1.53 1.52 0 0-1.52 1.53 0 0-1.52 1.52 0 0-1.53-3.05 0 0-7.62-4.57 0zm-7.62-4.57h4.57v1.53h-4.57Z"/><path d="m27.435 22.86 0-12.19-1.53 0 0 10.66-19.81 0 0-10.66-1.52 0 0 12.19zm-24.38 0h1.52v3.04h-1.52Zm-1.53 3.04h1.53v3.05h-1.53Z"/></symbol>
+        <symbol id="px-info" viewBox="0 0 32 32"><path d="M30.48 12.19H32v7.62h-1.52Zm-1.53 7.62h1.53v3.05h-1.53Zm0-10.67h1.53v3.05h-1.53Zm-1.52 13.72h1.52v3.04h-1.52Zm0-16.77h1.52v3.05h-1.52ZM25.9 25.9h1.53v1.53H25.9Zm0-21.33h1.53v1.52H25.9Zm-3.04 22.86h3.04v1.52h-3.04Zm0-24.38h3.04v1.52h-3.04Zm-3.05 25.9h3.05v1.53h-3.05Zm1.52-6.09-1.52 0 0-7.62-1.52 0 0-1.53-4.58 0 0 1.53-1.52 0 0 10.66 1.52 0 0 1.53 7.62 0 0-1.53 1.53 0 0-1.52-1.53 0zM19.81 1.52h3.05v1.53h-3.05Zm-7.62 28.96h7.62V32h-7.62Zm1.52-18.29 4.58 0 0-1.52 1.52 0 0-4.58-1.52 0 0-1.52-4.58 0 0 1.52-1.52 0 0 4.58 1.52 0zM12.19 0h7.62v1.52h-7.62ZM9.14 28.95h3.05v1.53H9.14Zm0-27.43h3.05v1.53H9.14ZM6.09 27.43h3.05v1.52H6.09Zm0-24.38h3.05v1.52H6.09ZM4.57 25.9h1.52v1.53H4.57Zm0-21.33h1.52v1.52H4.57ZM3.05 22.86h1.52v3.04H3.05Zm0-16.77h1.52v3.05H3.05ZM1.52 19.81h1.53v3.05H1.52Zm0-10.67h1.53v3.05H1.52ZM0 12.19h1.52v7.62H0Z"/></symbol>
+    </svg>
     <main class="container">
         <!-- Versión nueva de la app en GitHub (check_app_update en main.py) -->
         <div class="banner info app-update" id="app-banner" hidden>
@@ -62,11 +71,11 @@
             <span class="field-label">Tipo</span>
             <div class="segmented" id="format" role="radiogroup" aria-label="Tipo de descarga">
                 <button type="button" role="radio" data-value="mp3" aria-checked="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-audio"/></svg>
                     Audio
                 </button>
                 <button type="button" role="radio" data-value="mp4" aria-checked="false">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+                    <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-video"/></svg>
                     Video
                 </button>
             </div>
@@ -76,7 +85,7 @@
         <div class="field">
             <span class="field-label">Carpeta destino</span>
             <button type="button" id="btn-folder" class="folder-picker">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-folder"/></svg>
                 <span class="folder-path" id="folder-path">Ninguna carpeta seleccionada</span>
                 <span class="folder-action" id="folder-action">Elegir</span>
             </button>
@@ -84,7 +93,7 @@
 
         <div class="actions">
             <button id="btn-download" class="btn-primary" type="button">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-download"/></svg>
                 <span>Descargar</span>
             </button>
             <button id="btn-cancel" class="btn-danger" type="button" hidden>
@@ -108,7 +117,7 @@
         </section>
         <!-- Solo en ventanas anchas, hasta la primera descarga (lo oculta el CSS cuando #status se muestra) -->
         <div class="status-idle" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+            <svg class="px-icon" width="42" height="42" aria-hidden="true"><use href="#px-download"/></svg>
             <span>El progreso de la descarga aparecerá aquí</span>
         </div>
         </section>
@@ -193,8 +202,24 @@
 
         <footer class="footer">
             <span id="versions">Comprobando versiones…</span>
-            <button type="button" class="link-btn" id="btn-check">Buscar actualizaciones</button>
+            <div class="footer-links">
+                <button type="button" class="link-btn" id="btn-check">Buscar actualizaciones</button>
+                <button type="button" class="link-btn" id="btn-about">Acerca de</button>
+            </div>
         </footer>
+
+        <!-- Acerca de: versión y créditos (la licencia CC BY de los íconos exige el crédito) -->
+        <dialog class="about" id="about" aria-labelledby="about-title">
+            <div class="about-head">
+                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-info"/></svg>
+                <h2 id="about-title">Music Downloader</h2>
+            </div>
+            <p id="about-version">Versión desconocida</p>
+            <p>Íconos: <a href="https://streamlinehq.com" target="_blank" rel="noopener">Pixel Mono de Streamline</a> (CC BY 4.0).</p>
+            <form method="dialog">
+                <button type="submit" class="btn-small" autofocus>Cerrar</button>
+            </form>
+        </dialog>
     </main>
 
     <script src="app.js"></script>

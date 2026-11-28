@@ -57,3 +57,7 @@ La versión sale del archivo `VERSION`. El resultado queda en `dist\`: el instal
    ```bash
    pythonw main.py
    ```
+
+## Créditos
+
+Íconos de la interfaz: [Pixel Mono - Free](https://www.streamlinehq.com/icons/pixel) de [Streamline](https://streamlinehq.com), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La app también lo indica en "Acerca de".

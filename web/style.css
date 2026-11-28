@@ -837,6 +837,55 @@ select:disabled {
 .link-btn:hover:not(:disabled) { color: var(--accent); }
 .link-btn:disabled { opacity: 0.5; cursor: default; }
 
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 14px;
+}
+
+/* Íconos Pixel (sprite al inicio de index.html): grilla de 21 celdas, nítidos a 21 o 42 px */
+.px-icon {
+    flex-shrink: 0;
+    fill: currentColor;
+    shape-rendering: crispEdges;
+}
+
+/* Acerca de */
+.about {
+    width: min(340px, calc(100% - 32px));
+    margin: auto; /* el reset global (* { margin: 0 }) le quita el centrado */
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.about::backdrop { background: rgba(0, 0, 0, 0.35); }
+
+.about-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--accent);
+}
+
+.about h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+
+.about p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.about a { color: var(--accent); }
+
+.about form { display: flex; justify-content: flex-end; margin-top: 14px; }
+
 /* Columnas: en ventanas estrechas desaparecen (display: contents) y todo se apila como
    antes, con las opciones entre la carpeta y el botón de descargar */
 .layout {
