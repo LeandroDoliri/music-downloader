@@ -319,6 +319,12 @@ function renderVersions() {
     if (parts.length) $('versions').textContent = parts.join(' · ');
 }
 
+// Acerca de: la versión sale de check_app_update(); el crédito de los íconos lo exige su licencia
+$('btn-about').addEventListener('click', () => {
+    if (state.app) $('about-version').textContent = `Versión ${state.app.current}`;
+    $('about').showModal();
+});
+
 function hasPendingUpdates() {
     return state.env?.packages.some(p => p.outdated || !p.installed);
 }
