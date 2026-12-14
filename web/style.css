@@ -198,7 +198,8 @@ select:focus {
 select {
     appearance: none;
     padding-right: 36px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    /* CaretDown duotone de Phosphor; en un data-URI no hay currentColor, por eso el gris fijo */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 256 256' fill='%239ca3af'%3E%3Cpath d='M208,96l-80,80L48,96Z' opacity='0.2'/%3E%3Cpath d='M215.39,92.94A8,8,0,0,0,208,88H48a8,8,0,0,0-5.66,13.66l80,80a8,8,0,0,0,11.32,0l80-80A8,8,0,0,0,215.39,92.94ZM128,164.69,67.31,104H188.69Z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
     cursor: pointer;
@@ -844,11 +845,10 @@ select:disabled {
     gap: 4px 14px;
 }
 
-/* Íconos Pixel (sprite al inicio de index.html): grilla de 21 celdas, nítidos a 21 o 42 px */
-.px-icon {
+/* Íconos Phosphor duotone (sprite al inicio de index.html): vectoriales, la capa de fondo al 20 % */
+.ph-icon {
     flex-shrink: 0;
     fill: currentColor;
-    shape-rendering: crispEdges;
 }
 
 /* Acerca de */

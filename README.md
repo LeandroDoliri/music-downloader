@@ -60,4 +60,6 @@ La versión sale del archivo `VERSION`. El resultado queda en `dist\`: el instal
 
 ## Créditos
 
-Íconos de la interfaz: [Pixel Mono - Free](https://www.streamlinehq.com/icons/pixel) de [Streamline](https://streamlinehq.com), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La app también lo indica en "Acerca de".
+Íconos de la interfaz: [Phosphor Icons](https://phosphoricons.com) (estilo duotono), con licencia MIT.
+
+> Copyright (c) 2023 Phosphor Icons. Se distribuyen bajo la [licencia MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE); el texto completo va dentro de `web/index.html`, junto a los íconos. La app también lo indica en "Acerca de".
