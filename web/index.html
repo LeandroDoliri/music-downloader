@@ -7,14 +7,39 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Íconos "Pixel Mono - Free" de Streamline (CC BY 4.0, https://streamlinehq.com): solo los que usa la app.
-         Su grilla es de 21 celdas, así que se ven nítidos a 21 o 42 px (clase .px-icon en style.css). -->
+    <!-- Íconos Phosphor, peso regular (MIT, https://phosphoricons.com, @phosphor-icons/core 2.1.1): solo los que usa la app.
+         SVG oficiales sin cambios; toman currentColor (clase .ph-icon). -->
+    <!-- Licencia de Phosphor Icons (se distribuye con la app, como pide la MIT):
+
+    MIT License
+
+    Copyright (c) 2023 Phosphor Icons
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+    -->
     <svg xmlns="http://www.w3.org/2000/svg" hidden>
-        <symbol id="px-audio" viewBox="0 0 32 32"><path d="m28.185 6.86-3.05 0 0 1.52 3.05 0 0 12.19-3.05 0 0 1.53-1.52 0 0 3.04 1.52 0 0 1.53 3.05 0 0-1.53 1.53 0 0-24.38-4.58 0 0 1.53 3.05 0z"/><path d="M20.565 8.38h4.57v1.53h-4.57Zm0-6.09h4.57v1.52h-4.57Zm-4.57 7.62h4.57v1.52h-4.57Zm0-6.1h4.57v1.53h-4.57Zm-4.57 7.62h4.57v1.52h-4.57Zm0-6.09h4.57v1.52h-4.57Zm-7.62 25.9 3.05 0 0-1.52 1.52 0 0-15.24 3.05 0 0-1.53-3.05 0 0-4.57 3.05 0 0-1.52-4.57 0 0 18.28-3.05 0 0 1.53-1.52 0 0 3.05 1.52 0z"/></symbol>
-        <symbol id="px-video" viewBox="0 0 32 32"><path d="m28.95 13.71 0 1.53 1.52 0 0 13.71-1.52 0 0 1.53 3.05 0 0-16.77z"/><path d="M27.42 27.43h1.53v1.52h-1.53Zm0-12.19h1.53v1.52h-1.53Zm0-10.67h1.53v6.1h-1.53ZM25.9 25.9l0-7.61 1.52 0 0-1.53-1.52 0 0-1.52-1.52 0 0 13.71 1.52 0 0-1.52 1.52 0 0-1.53zm0-15.23h1.52v1.52H25.9Zm0-7.62h1.52v1.52H25.9Zm-1.52 9.14h1.52v1.52h-1.52Zm0-10.67h1.52v1.53h-1.52Zm-1.53 27.43h1.53v1.53h-1.53Z"/><path d="M18.28 13.71h6.1v1.53h-6.1ZM3.04 30.48h19.81V32H3.04ZM19.8 16.76h3.05v3.05H19.8ZM18.28 0h6.1v1.52h-6.1Zm0 10.67h1.52v1.52h3.05v-1.52h1.53V9.14h1.52V6.1h-1.52V4.57h-1.53V3.05H19.8v1.52h-1.52V6.1h-1.52v3.04h1.52ZM19.8 6.1h3.05v3.04H19.8Zm-3.04 6.09 0-1.52-1.53 0 0 1.52-1.52 0 0-1.52-1.52 0 0 1.52-1.53 0 0 1.52 7.62 0 0-1.52zm0-10.67h1.52v1.53h-1.52ZM15.23 25.9l-1.52 0 0-1.52-3.05 0 0 1.52-1.52 0 0-1.52-3.05 0 0 1.52-1.52 0 0-4.57-1.53 0 0 6.1 1.53 0 0 1.52 10.66 0 0-1.52 1.53 0 0-6.1-1.53 0zm0-22.85h1.53v1.52h-1.53Zm-1.52 1.52h1.52v6.1h-1.52Zm-1.52-1.52h1.52v1.52h-1.52Zm-1.53-1.53h1.53v1.53h-1.53ZM4.57 13.71h6.09v1.53H4.57Zm0 6.1h10.66v1.52H4.57ZM4.57 0h6.09v1.52H4.57Zm0 10.67h1.52v1.52h3.05v-1.52h1.52V9.14h1.53V6.1h-1.53V4.57H9.14V3.05H6.09v1.52H4.57V6.1H3.04v3.04h1.53ZM6.09 6.1h3.05v3.04H6.09Zm-3.05 6.09h1.53v1.52H3.04Zm0-10.67h1.53v1.53H3.04ZM1.52 28.95h1.52v1.53H1.52Zm0-15.24h1.52v1.53H1.52Zm0-3.04h1.52v1.52H1.52Zm0-7.62h1.52v1.52H1.52ZM0 15.24h1.52v13.71H0ZM0 4.57h1.52v6.1H0Z"/></symbol>
-        <symbol id="px-folder" viewBox="0 0 32 32"><path d="m30.472 3.045-1.52 0 0-1.52-1.52 0 0-1.53-21.34 0 0 12.2-4.57 0 0 1.52 7.62 0 0-1.52-1.52 0 0-10.67 16.76 0 0 6.09 6.09 0 0 15.24-1.52 0 0 3.05 1.52 0 0 4.57 1.53 0 0-25.9-1.53 0zm-22.85 27.43h22.85v1.52H7.622Z"/><path d="M27.432 19.805h1.52v3.05h-1.52Zm-1.53-3.04h1.53v3.04h-1.53Zm-15.23-1.53h15.23v1.53h-15.23Zm9.14-7.62h1.52v1.53h-1.52Zm-4.57 3.05h4.57v1.53h-4.57Zm-1.53-3.05h1.53v1.53h-1.53Zm-4.57 6.1h1.53v1.52h-1.53Zm-3.05 13.71h1.53v3.05h-1.53Zm-1.52-3.04h1.52v3.04h-1.52Zm-1.52-3.05h1.52v3.05h-1.52Zm-1.53-3.05h1.53v3.05h-1.53Zm-1.52-4.57h1.52v4.57H.002Z"/></symbol>
-        <symbol id="px-download" viewBox="0 0 32 32"><path d="M28.955 25.9h1.52v3.05h-1.52Zm-1.52-3.04h1.52v3.04h-1.52Zm-24.38 6.09 0 1.53 1.52 0 0 1.52 22.86 0 0-1.52 1.52 0 0-1.53zm18.28-19.81h4.57v1.53h-4.57Zm-7.62 16.76h4.57v1.53h-4.57Zm0-22.85h4.57v1.52h-4.57Zm0-3.05h4.57v1.52h-4.57Zm0 13.71-3.05 0 0 1.53 1.53 0 0 1.52 1.52 0 0 1.52 1.53 0 0 1.53 1.52 0 0-1.53 1.52 0 0-1.52 1.53 0 0-1.52 1.52 0 0-1.53-3.05 0 0-7.62-4.57 0zm-7.62-4.57h4.57v1.53h-4.57Z"/><path d="m27.435 22.86 0-12.19-1.53 0 0 10.66-19.81 0 0-10.66-1.52 0 0 12.19zm-24.38 0h1.52v3.04h-1.52Zm-1.53 3.04h1.53v3.05h-1.53Z"/></symbol>
-        <symbol id="px-info" viewBox="0 0 32 32"><path d="M30.48 12.19H32v7.62h-1.52Zm-1.53 7.62h1.53v3.05h-1.53Zm0-10.67h1.53v3.05h-1.53Zm-1.52 13.72h1.52v3.04h-1.52Zm0-16.77h1.52v3.05h-1.52ZM25.9 25.9h1.53v1.53H25.9Zm0-21.33h1.53v1.52H25.9Zm-3.04 22.86h3.04v1.52h-3.04Zm0-24.38h3.04v1.52h-3.04Zm-3.05 25.9h3.05v1.53h-3.05Zm1.52-6.09-1.52 0 0-7.62-1.52 0 0-1.53-4.58 0 0 1.53-1.52 0 0 10.66 1.52 0 0 1.53 7.62 0 0-1.53 1.53 0 0-1.52-1.53 0zM19.81 1.52h3.05v1.53h-3.05Zm-7.62 28.96h7.62V32h-7.62Zm1.52-18.29 4.58 0 0-1.52 1.52 0 0-4.58-1.52 0 0-1.52-4.58 0 0 1.52-1.52 0 0 4.58 1.52 0zM12.19 0h7.62v1.52h-7.62ZM9.14 28.95h3.05v1.53H9.14Zm0-27.43h3.05v1.53H9.14ZM6.09 27.43h3.05v1.52H6.09Zm0-24.38h3.05v1.52H6.09ZM4.57 25.9h1.52v1.53H4.57Zm0-21.33h1.52v1.52H4.57ZM3.05 22.86h1.52v3.04H3.05Zm0-16.77h1.52v3.05H3.05ZM1.52 19.81h1.53v3.05H1.52Zm0-10.67h1.53v3.05H1.52ZM0 12.19h1.52v7.62H0Z"/></symbol>
+        <symbol id="ph-audio" viewBox="0 0 256 256"><path d="M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z"/></symbol>
+        <symbol id="ph-video" viewBox="0 0 256 256"><path d="M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"/></symbol>
+        <symbol id="ph-folder" viewBox="0 0 256 256"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></symbol>
+        <symbol id="ph-download" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
+        <symbol id="ph-info" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol>
+        <symbol id="ph-caret-down" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
     </svg>
     <main class="container">
         <!-- Versión nueva de la app en GitHub (check_app_update en main.py) -->
@@ -71,11 +96,11 @@
             <span class="field-label">Tipo</span>
             <div class="segmented" id="format" role="radiogroup" aria-label="Tipo de descarga">
                 <button type="button" role="radio" data-value="mp3" aria-checked="true">
-                    <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-audio"/></svg>
+                    <svg class="ph-icon" width="18" height="18" aria-hidden="true"><use href="#ph-audio"/></svg>
                     Audio
                 </button>
                 <button type="button" role="radio" data-value="mp4" aria-checked="false">
-                    <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-video"/></svg>
+                    <svg class="ph-icon" width="18" height="18" aria-hidden="true"><use href="#ph-video"/></svg>
                     Video
                 </button>
             </div>
@@ -85,7 +110,7 @@
         <div class="field">
             <span class="field-label">Carpeta destino</span>
             <button type="button" id="btn-folder" class="folder-picker">
-                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-folder"/></svg>
+                <svg class="ph-icon" width="20" height="20" aria-hidden="true"><use href="#ph-folder"/></svg>
                 <span class="folder-path" id="folder-path">Ninguna carpeta seleccionada</span>
                 <span class="folder-action" id="folder-action">Elegir</span>
             </button>
@@ -93,7 +118,7 @@
 
         <div class="actions">
             <button id="btn-download" class="btn-primary" type="button">
-                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-download"/></svg>
+                <svg class="ph-icon" width="20" height="20" aria-hidden="true"><use href="#ph-download"/></svg>
                 <span>Descargar</span>
             </button>
             <button id="btn-cancel" class="btn-danger" type="button" hidden>
@@ -117,7 +142,7 @@
         </section>
         <!-- Solo en ventanas anchas, hasta la primera descarga (lo oculta el CSS cuando #status se muestra) -->
         <div class="status-idle" aria-hidden="true">
-            <svg class="px-icon" width="42" height="42" aria-hidden="true"><use href="#px-download"/></svg>
+            <svg class="ph-icon" width="36" height="36" aria-hidden="true"><use href="#ph-download"/></svg>
             <span>El progreso de la descarga aparecerá aquí</span>
         </div>
         </section>
@@ -127,7 +152,7 @@
         <div class="accordion">
             <button class="accordion-header" id="btn-advanced" type="button" aria-expanded="false" aria-controls="advanced-panel">
                 <span>Opciones avanzadas</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                <svg class="ph-icon" width="16" height="16" aria-hidden="true"><use href="#ph-caret-down"/></svg>
             </button>
             <div class="accordion-content" id="advanced-panel">
                 <div class="accordion-inner">
@@ -211,11 +236,11 @@
         <!-- Acerca de: versión y créditos (la licencia CC BY de los íconos exige el crédito) -->
         <dialog class="about" id="about" aria-labelledby="about-title">
             <div class="about-head">
-                <svg class="px-icon" width="21" height="21" aria-hidden="true"><use href="#px-info"/></svg>
+                <svg class="ph-icon" width="22" height="22" aria-hidden="true"><use href="#ph-info"/></svg>
                 <h2 id="about-title">Music Downloader</h2>
             </div>
             <p id="about-version">Versión desconocida</p>
-            <p>Íconos: <a href="https://streamlinehq.com" target="_blank" rel="noopener">Pixel Mono de Streamline</a> (CC BY 4.0).</p>
+            <p>Íconos: <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> (MIT).</p>
             <form method="dialog">
                 <button type="submit" class="btn-small" autofocus>Cerrar</button>
             </form>
