@@ -60,6 +60,6 @@ La versión sale del archivo `VERSION`. El resultado queda en `dist\`: el instal
 
 ## Créditos
 
-Íconos de la interfaz: [Phosphor Icons](https://phosphoricons.com) (estilo duotono), con licencia MIT.
+Íconos de la interfaz: [Phosphor Icons](https://phosphoricons.com) (peso regular), con licencia MIT.
 
 > Copyright (c) 2023 Phosphor Icons. Se distribuyen bajo la [licencia MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE); el texto completo va dentro de `web/index.html`, junto a los íconos. La app también lo indica en "Acerca de".
