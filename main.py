@@ -1224,6 +1224,10 @@ if __name__ == '__main__':
     web_dir = os.path.join(current_dir, 'web')
     index_path = os.path.join(web_dir, 'index.html')
 
+    # Se abre maximizada: la UI ocupa toda la ventana y aprovecha el espacio (registro, vista previa).
+    # 1000×760 es el tamaño al restaurarla. pywebview anterior a 5 no tiene `maximized`.
+    import inspect
+    extra = {'maximized': True} if 'maximized' in inspect.signature(webview.create_window).parameters else {}
     window = webview.create_window(
         'Music Downloader',
         url=f'file://{index_path}',
@@ -1232,7 +1236,9 @@ if __name__ == '__main__':
         width=1000,
         height=760,
         min_size=(440, 560),
-        background_color='#eef0f4'
+        # Mismo color que el fondo de la app (--card en claro) para que no parpadee al abrir
+        background_color='#ffffff',
+        **extra
     )
 
     api.set_window(window)

@@ -98,6 +98,29 @@ function save(key, value) {
 
 // --- Origen del enlace ---
 
+// Nombre de cada plataforma y el logo de Font Awesome que la acompaña (sprite en index.html).
+// YouTube Music no tiene logo propio en Font Awesome: usa el de YouTube.
+const BRANDS = {
+    youtube: { label: 'YouTube', icon: 'fa-youtube', size: [18, 16] },
+    youtube_music: { label: 'YouTube Music', icon: 'fa-youtube', size: [18, 16] },
+    spotify: { label: 'Spotify', icon: 'fa-spotify', size: [15, 15] },
+};
+
+// [logo, nombre] para insertar con append(); sin logo para otros sitios
+function brandLabel(source, fallback = 'Otro sitio') {
+    const brand = BRANDS[source];
+    if (!brand) return [fallback];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'brand-icon');
+    svg.setAttribute('width', brand.size[0]);
+    svg.setAttribute('height', brand.size[1]);
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#' + brand.icon);
+    svg.append(use);
+    return [svg, brand.label];
+}
+
 function getSource(url) {
     if (/spotify\.com|^spotify:/i.test(url)) return 'spotify';
     if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
@@ -198,7 +221,7 @@ function updateSourceUI() {
     sourceBadge.className = 'source-badge';
     if (source) {
         sourceBadge.classList.add('visible', source);
-        sourceBadge.textContent = { spotify: 'Spotify', youtube: 'YouTube', other: 'Otro sitio' }[source];
+        sourceBadge.replaceChildren(...brandLabel(source));
     }
 
     // spotDL no descarga video
@@ -328,9 +351,8 @@ function renderPreview() {
     const meta = $('preview-meta');
     meta.textContent = '';
     const source = document.createElement('span');
-    source.className = { youtube: 'src-youtube', youtube_music: 'src-youtube', spotify: 'src-spotify' }[data.source] ?? '';
-    source.textContent = { youtube: 'YouTube', youtube_music: 'YouTube Music', spotify: 'Spotify' }[data.source]
-        ?? (data.site || 'Otro sitio');
+    source.className = 'preview-source ' + ({ youtube: 'src-youtube', youtube_music: 'src-youtube', spotify: 'src-spotify' }[data.source] ?? '');
+    source.append(...brandLabel(data.source, data.site || 'Otro sitio'));
     const kind = isList
         ? `${info.listKind === 'album' ? 'Álbum' : 'Playlist'} · ${countLabel(info)}`
         : (info.kind === 'audio' ? 'Tema' : 'Video');

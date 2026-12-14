@@ -72,10 +72,6 @@ body {
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
     user-select: none;
     -webkit-user-select: none;
     -webkit-font-smoothing: antialiased;
@@ -96,22 +92,42 @@ button { cursor: pointer; }
     outline-offset: 2px;
 }
 
+/* La app ocupa toda la ventana: sin tarjeta flotante ni márgenes alrededor */
+body { background: var(--card); }
+
 .container {
-    background: var(--card);
     width: 100%;
-    max-width: 480px;
-    margin: auto 0;
-    padding: 28px;
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    min-height: 100vh;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 20px;
-    animation: slideUp 0.4s var(--ease) both;
+    animation: fadeIn 0.3s var(--ease) both;
 }
 
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(12px); }
+/* Logos de plataformas (Font Awesome, ver el sprite en index.html) */
+.brand-icon {
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+.brand.youtube,
+.brand-icon.youtube { color: var(--youtube); }
+.brand.spotify { color: var(--spotify); }
+
+.brand-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 /* Header */
@@ -220,6 +236,9 @@ select:disabled {
 }
 
 .source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     position: absolute;
     right: 10px;
     top: 50%;
@@ -305,6 +324,16 @@ select:disabled {
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
+
+.preview-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: bottom;
+}
+
+.preview-source .brand-icon { width: 14px; height: 13px; }
+.source-badge .brand-icon { width: 14px; height: 13px; }
 
 .preview-meta .src-youtube { color: var(--youtube); }
 .preview-meta .src-spotify { color: var(--spotify); }
@@ -935,7 +964,8 @@ select:disabled {
     align-items: center;
     gap: 12px;
     padding-top: 14px;
-    margin-top: -4px;
+    /* Pegado al borde inferior aunque sobre alto */
+    margin-top: auto;
     border-top: 1px solid var(--border);
     font-size: 11.5px;
     color: var(--text-faint);
@@ -1021,21 +1051,18 @@ select:disabled {
 
 /* Escritorio: descarga a la izquierda, opciones siempre visibles a la derecha */
 @media (min-width: 860px) {
-    body {
-        padding: 24px;
-        align-items: center;
-    }
-
     .container {
-        max-width: 1040px;
-        padding: 28px 32px;
+        padding: 24px 32px;
         gap: 24px;
     }
 
+    /* Ocupa todo el alto: el registro de la descarga (columna izquierda) se estira con la ventana.
+       Las opciones no ganan nada con más ancho: se quedan entre 340 y 520 px y el resto va a la descarga. */
     .layout {
+        flex: 1;
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        gap: 28px;
+        grid-template-columns: minmax(0, 1fr) clamp(340px, 38%, 520px);
+        gap: 32px;
         align-items: stretch;
     }
 
