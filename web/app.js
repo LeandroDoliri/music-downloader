@@ -73,6 +73,20 @@ const appBanner = $('app-banner');
 const btnAppUpdate = $('btn-app-update');
 const btnAppNotes = $('btn-app-notes');
 const appNotes = $('app-notes');
+const previewCard = $('preview');
+const previewThumb = $('preview-thumb');
+const previewListNote = $('preview-list-note');
+const previewKnown = $('preview-known');
+
+// Vista previa del enlace: espera a que se deje de escribir y descarta respuestas de enlaces anteriores
+const PREVIEW_DELAY = 500;
+const preview = {
+    seq: 0,          // sube con cada enlace nuevo; una respuesta con otro número se ignora
+    timer: null,
+    url: '',
+    status: 'idle',  // 'idle' | 'loading' | 'done'
+    data: null,      // resultado de preview() en main.py
+};
 
 function load(key) {
     return localStorage.getItem(PREFIX + key);
@@ -212,7 +226,164 @@ function updateSourceUI() {
     } else {
         updateExistingHint();
     }
+    // Lo que se va a bajar depende del tipo y de la casilla de playlist
+    renderPreview();
 }
+
+// --- Vista previa del enlace ---
+
+function looksLikeLink(url) {
+    return /^(https?:\/\/\S+\.\S+|spotify:\S+)/i.test(url)
+        || /^(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com)\//i.test(url);
+}
+
+// Pide la vista previa del enlace actual cuando el usuario deja de escribir o pega uno
+function schedulePreview() {
+    const url = urlInput.value.trim();
+    if (url === preview.url) return;  // mismo enlace (p. ej. solo cambió un espacio)
+    const api = window.pywebview?.api;
+    const wasLoading = preview.status === 'loading';
+    clearTimeout(preview.timer);
+    const seq = ++preview.seq;
+    preview.url = url;
+    preview.data = null;
+
+    if (!api || !looksLikeLink(url)) {
+        preview.status = 'idle';
+        renderPreview();
+        // Una consulta vacía corta la que estaba en curso en main.py
+        if (api && wasLoading) api.preview('', false).catch(() => {});
+        return;
+    }
+    // La tarjeta del enlace anterior desaparece enseguida, no cuando llega la respuesta nueva
+    preview.status = 'loading';
+    renderPreview();
+    preview.timer = setTimeout(async () => {
+        let result;
+        try {
+            result = await api.preview(url, accountConnected && chkAccount.checked);
+        } catch (err) {
+            console.error(err);
+            result = { ok: false, error: 'No se pudo leer la información del enlace.' };
+        }
+        if (seq !== preview.seq || result?.stale) return;  // el enlace cambió mientras se consultaba
+        preview.data = result;
+        preview.status = 'done';
+        renderPreview();
+    }, PREVIEW_DELAY);
+}
+
+function formatDuration(seconds) {
+    if (!seconds) return '';
+    const s = Math.round(seconds);
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+
+function countLabel(info) {
+    const n = info.count ?? 0;
+    if (info.listKind === 'album') return n === 1 ? '1 tema' : `${n} temas`;
+    return n === 1 ? '1 elemento' : `${n} elementos`;
+}
+
+function setNote(note, text) {
+    note.hidden = !text;
+    note.querySelector('span').textContent = text;
+}
+
+function renderPreview() {
+    const { status, data } = preview;
+    const ok = status === 'done' && data?.ok;
+    previewCard.hidden = status === 'idle';
+    $('preview-loading').hidden = status !== 'loading';
+    $('preview-error').hidden = !(status === 'done' && !ok);
+    $('preview-body').hidden = !ok;
+    if (status === 'done' && !ok) {
+        $('preview-error-text').textContent = data?.error || 'No se pudo leer la información del enlace.';
+    }
+    if (!ok) {
+        setNote(previewListNote, '');
+        setNote(previewKnown, '');
+        return;
+    }
+
+    // Video dentro de una lista: la casilla "Bajar la playlist entera" decide qué se baja
+    const wholeList = !lblPlaylist.hidden && chkPlaylist.checked;
+    let info = data, listNote = '';
+    if (data.playlist) {
+        if (wholeList) {
+            info = data.playlist;
+            listNote = `Se bajará la playlist entera (${countLabel(data.playlist)}), no solo «${data.title}».`;
+        } else {
+            listNote = `Este video es parte de la playlist «${data.playlist.title}» (${countLabel(data.playlist)}). `
+                + 'Se bajará solo el video; para bajar la lista entera activa «Bajar la playlist entera» en Opciones avanzadas.';
+        }
+    } else if (data.videoError) {
+        listNote = wholeList
+            ? `El video del enlace no está disponible (${data.videoError}); se bajará el resto de la playlist.`
+            : 'El video del enlace no está disponible. Activa «Bajar la playlist entera» en Opciones avanzadas para bajar el resto de la lista.';
+    }
+
+    const isList = info.type === 'list';
+    const meta = $('preview-meta');
+    meta.textContent = '';
+    const source = document.createElement('span');
+    source.className = { youtube: 'src-youtube', youtube_music: 'src-youtube', spotify: 'src-spotify' }[data.source] ?? '';
+    source.textContent = { youtube: 'YouTube', youtube_music: 'YouTube Music', spotify: 'Spotify' }[data.source]
+        ?? (data.site || 'Otro sitio');
+    const kind = isList
+        ? `${info.listKind === 'album' ? 'Álbum' : 'Playlist'} · ${countLabel(info)}`
+        : (info.kind === 'audio' ? 'Tema' : 'Video');
+    meta.append(source, ' · ' + [kind, formatDuration(!isList && info.duration)].filter(Boolean).join(' · '));
+
+    $('preview-title').textContent = info.title || 'Sin título';
+    const sub = [info.artist, info.album].filter(Boolean).join(' · ');
+    $('preview-sub').textContent = sub;
+    $('preview-sub').hidden = !sub;
+
+    const list = $('preview-items');
+    list.textContent = '';
+    if (isList) {
+        for (const title of info.items || []) {
+            const li = document.createElement('li');
+            li.textContent = title;
+            li.title = title;
+            list.append(li);
+        }
+        const rest = (info.count ?? 0) - (info.items?.length ?? 0);
+        if (rest > 0) {
+            const li = document.createElement('li');
+            li.className = 'more';
+            li.textContent = rest === 1 ? 'y 1 más' : `y ${rest} más`;
+            list.append(li);
+        }
+    }
+    list.hidden = !list.children.length;
+
+    previewThumb.hidden = !info.thumbnail || previewThumb.dataset.failed === info.thumbnail;
+    if (info.thumbnail && previewThumb.getAttribute('src') !== info.thumbnail) previewThumb.src = info.thumbnail;
+    previewThumb.classList.toggle('square', data.source === 'spotify' || info.kind === 'audio' || info.listKind === 'album');
+
+    setNote(previewListNote, listNote);
+
+    // Historial de yt-dlp: lo ya descargado del mismo tipo (audio/video) cuyo archivo sigue existiendo
+    const known = info.known?.[effectiveFormat() === 'mp4' ? 'video' : 'audio'];
+    let knownText = '';
+    if (known && !isList) {
+        knownText = `Ya lo tienes en ${known.path}`;
+    } else if (known) {
+        knownText = known.count >= info.count
+            ? 'Ya tienes todos sus elementos descargados.'
+            : `Ya tienes ${known.count} de ${info.count} descargados (por ejemplo, ${known.path}).`;
+    }
+    setNote(previewKnown, knownText);
+}
+
+// Si la miniatura no carga (sin red, URL vencida) la tarjeta sigue igual, sin imagen
+previewThumb.addEventListener('error', () => {
+    previewThumb.dataset.failed = previewThumb.getAttribute('src');
+    previewThumb.hidden = true;
+});
 
 function renderFolder() {
     const path = $('folder-path');
@@ -444,7 +615,10 @@ formatButtons.forEach(btn => {
     });
 });
 
-urlInput.addEventListener('input', updateSourceUI);
+urlInput.addEventListener('input', () => {
+    updateSourceUI();
+    schedulePreview();
+});
 
 urlInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !state.downloading) btnDownload.click();
@@ -458,7 +632,10 @@ advQualitySelect.addEventListener('change', () => {
     updateHints();
     savePreferences();
 });
-chkPlaylist.addEventListener('change', savePreferences);
+chkPlaylist.addEventListener('change', () => {
+    savePreferences();
+    renderPreview();
+});
 chkSubs.addEventListener('change', savePreferences);
 chkSponsor.addEventListener('change', savePreferences);
 existingSelect.addEventListener('change', updateSourceUI);
@@ -788,6 +965,9 @@ function onApiReady() {
     checkAppUpdate();
     checkEnvironment();
     loadAccount();
+    // Si se pegó un enlace antes de que llegara la API, consultarlo ahora
+    preview.url = '';
+    schedulePreview();
 }
 if (window.pywebview?.api) onApiReady();
 else window.addEventListener('pywebviewready', onApiReady);
