@@ -124,6 +124,24 @@ body { background: var(--card); }
 .brand-icon.youtube { color: var(--youtube); }
 .brand.spotify { color: var(--spotify); }
 
+/* Logo dentro de un texto de ayuda (setBrandText en app.js): del alto de la letra, en el color
+   de la marca; la palabra conserva el color del texto para no gritar */
+.brand-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+.brand-inline .brand-icon {
+    height: 1em;
+    width: auto;
+}
+
+.brand-inline.youtube .brand-icon { color: var(--youtube); }
+.brand-inline.spotify .brand-icon { color: var(--spotify); }
+
 .brand-title {
     display: inline-flex;
     align-items: center;

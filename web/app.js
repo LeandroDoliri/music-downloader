@@ -121,6 +121,22 @@ function brandLabel(source, fallback = 'Otro sitio') {
     return [svg, brand.label];
 }
 
+// Escribe un texto de ayuda poniendo el logo delante de cada "YouTube", "YouTube Music" o "Spotify".
+// Solo para textos propios de la app: no para el registro ni para títulos o rutas del usuario.
+const BRAND_WORDS = /(YouTube Music|YouTube|Spotify)/;
+const BRAND_KEYS = { 'YouTube Music': 'youtube_music', 'YouTube': 'youtube', 'Spotify': 'spotify' };
+
+function setBrandText(el, text) {
+    el.replaceChildren(...text.split(BRAND_WORDS).filter(Boolean).map(part => {
+        const key = BRAND_KEYS[part];
+        if (!key) return part;
+        const span = document.createElement('span');
+        span.className = `brand-inline ${key === 'spotify' ? 'spotify' : 'youtube'}`;
+        span.append(...brandLabel(key));
+        return span;
+    }));
+}
+
 function getSource(url) {
     if (/spotify\.com|^spotify:/i.test(url)) return 'spotify';
     if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
@@ -184,7 +200,7 @@ function updateHints() {
     } else if (fmt === 'webm') {
         hint = 'WEBM no admite portada incrustada.';
     }
-    advHint.textContent = hint;
+    setBrandText(advHint, hint);
     advHint.hidden = !hint;
     updateExistingHint();
 }
@@ -209,7 +225,7 @@ function updateExistingHint() {
             ? 'spotDL omite las canciones que ya están en esta carpeta.'
             : 'No se vuelve a bajar lo que ya tienes, aunque esté en otra carpeta o formato.';
     }
-    existingHint.textContent = hint;
+    setBrandText(existingHint, hint);
     existingHint.classList.toggle('warn', mode === 'replace');
     existingHint.hidden = false;
 }
@@ -322,7 +338,7 @@ function renderPreview() {
     $('preview-error').hidden = !(status === 'done' && !ok);
     $('preview-body').hidden = !ok;
     if (status === 'done' && !ok) {
-        $('preview-error-text').textContent = data?.error || 'No se pudo leer la información del enlace.';
+        setBrandText($('preview-error-text'), data?.error || 'No se pudo leer la información del enlace.');
     }
     if (!ok) {
         setNote(previewListNote, '');
@@ -500,7 +516,7 @@ function renderEnvironment() {
     envBanner.hidden = !title;
     envBanner.className = `banner ${kind}`;
     $('env-title').textContent = title;
-    $('env-detail').textContent = detail;
+    setBrandText($('env-detail'), detail);
     btnUpdate.hidden = !canUpdate;
     btnUpdate.querySelector('span').textContent = missing.length ? 'Instalar' : 'Actualizar';
 }
@@ -676,7 +692,7 @@ function renderAccount(status, error = '') {
     accountConnected = status.connected;
     accountState.classList.toggle('error', !!error);
     if (error) {
-        accountState.textContent = error;
+        setBrandText(accountState, error);
     } else if (status.connected) {
         accountState.textContent = `Conectada desde ${status.browser ?? 'el navegador'}${status.date ? ` (${status.date})` : ''}`;
     } else {
@@ -907,11 +923,10 @@ function showExplanation(text) {
         progressBar.parentElement.after(box);
     }
     // En playlists puede haber varias causas distintas: se listan todas
-    if (!box.hidden && box.textContent && !box.textContent.includes(text)) {
-        box.textContent += ' ' + text;
-    } else {
-        box.textContent = text;
-    }
+    // El texto se guarda aparte porque el cuadro lleva logos (setBrandText)
+    const previous = box.dataset.text || '';
+    box.dataset.text = !box.hidden && previous && !previous.includes(text) ? previous + ' ' + text : text;
+    setBrandText(box, box.dataset.text);
     box.hidden = false;
 }
 
@@ -981,6 +996,8 @@ function onDownloadComplete(status) {
 }
 
 // Iniciar app
+// Textos de ayuda fijos del HTML que nombran plataformas: con logo, como los que arma JS
+setBrandText(accountHelp, accountHelp.textContent.trim());
 loadPreferences();
 // La API de Python se inyecta de forma asíncrona
 function onApiReady() {
