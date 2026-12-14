@@ -63,3 +63,5 @@ La versión sale del archivo `VERSION`. El resultado queda en `dist\`: el instal
 Íconos de la interfaz: [Phosphor Icons](https://phosphoricons.com) (peso regular), con licencia MIT.
 
 > Copyright (c) 2023 Phosphor Icons. Se distribuyen bajo la [licencia MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE); el texto completo va dentro de `web/index.html`, junto a los íconos. La app también lo indica en "Acerca de".
+
+Logos de YouTube y Spotify: [Font Awesome Free](https://fontawesome.com) 7.3.1 (íconos de marcas), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se usan solo para identificar cada servicio; las marcas pertenecen a sus dueños.

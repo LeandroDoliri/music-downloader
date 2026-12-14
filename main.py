@@ -69,8 +69,12 @@ KNOWN_ERRORS = [
      "Explicación: el video tiene restricción de edad y YouTube solo lo muestra con una sesión iniciada."),
     (re.compile(r'Private video|members-only|Join this channel', re.I),
      "Explicación: el video es privado o exclusivo para miembros del canal."),
-    (re.compile(r'Video unavailable|This video is not available|removed', re.I),
+    (re.compile(r'Video unavailable|video is unavailable|This video is not available|removed', re.I),
      "Explicación: el video ya no está disponible (fue borrado o bloqueado en tu país)."),
+    (re.compile(r'playlist does not exist', re.I),
+     "Explicación: la playlist no existe o es privada. Revisa el enlace."),
+    (re.compile(r'Unsupported URL|HTTP Error 404', re.I),
+     "Explicación: el enlace no lleva a un video ni a una lista que se pueda descargar. Revisa que esté completo."),
     (re.compile(r'HTTP Error 429|Too Many Requests', re.I),
      "Explicación: YouTube está limitando las solicitudes. Espera unos minutos antes de reintentar."),
     (re.compile(r'No results found for song', re.I),
@@ -123,6 +127,61 @@ BROWSERS = {
     'chrome': ('Chrome', os.path.join(_LOCAL, 'Google', 'Chrome', 'User Data')),
     'edge': ('Edge', os.path.join(_LOCAL, 'Microsoft', 'Edge', 'User Data')),
 }
+
+# --- Vista previa (Api.preview) ---
+# Segundos máximos de una consulta; la descarga no la espera, es solo informativa
+PREVIEW_TIMEOUT = 45
+# Cuántos títulos de una lista se muestran
+PREVIEW_ITEMS = 5
+SPOTIFY_LINK = re.compile(r'(track|album|playlist)[/:]([A-Za-z0-9]{22})')
+# Consulta a Spotify con el cliente que usa spotDL, en un proceso aparte (como yt-dlp) para poder
+# cortarla. `spotdl save` daría lo mismo pero tarda ~50 s porque también busca las letras.
+# Recibe tipo e id en argv e imprime un JSON (ASCII, para no depender de la consola).
+SPOTIFY_PREVIEW_SCRIPT = r'''
+import json, sys
+kind, sid, limit = sys.argv[1], sys.argv[2], int(sys.argv[3])
+url = f"https://open.spotify.com/{kind}/{sid}"
+def names(artists):
+    return ", ".join(a.get("name", "") for a in artists or [] if a.get("name"))
+def cover(images):
+    images = [i for i in images or [] if i.get("url")]
+    return max(images, key=lambda i: (i.get("width") or 0))["url"] if images else ""
+def fetch(c):
+    if kind == "track":
+        t = c.track(url)
+        out = {"type": "item", "title": t["name"], "artist": names(t.get("artists")),
+               "album": (t.get("album") or {}).get("name", ""), "duration": round((t.get("duration_ms") or 0) / 1000),
+               "thumbnail": cover((t.get("album") or {}).get("images"))}
+    elif kind == "album":
+        a = c.album(url)
+        tracks = (a.get("tracks") or {}).get("items") or []
+        out = {"type": "list", "listKind": "album", "title": a["name"], "artist": names(a.get("artists")),
+               "count": a.get("total_tracks") or len(tracks), "thumbnail": cover(a.get("images")),
+               "items": [t.get("name", "") for t in tracks[:limit]]}
+    else:
+        p = c.playlist(url)
+        page = c.playlist_items(url) or {}
+        items = [(i.get("track") or i.get("item") or {}) for i in page.get("items") or []]
+        out = {"type": "list", "listKind": "playlist", "title": p["name"],
+               "artist": (p.get("owner") or {}).get("display_name", ""),
+               "count": page.get("total") or len(items), "thumbnail": cover(p.get("images")),
+               "items": [f"{names(t.get('artists'))} - {t['name']}" if t.get("artists") else t.get("name", "")
+                         for t in items[:limit] if t.get("name")]}
+    return out
+try:
+    from spotdl.utils.config import DEFAULT_CONFIG
+    from spotdl.utils.spotify import SpotifyClient
+    c = SpotifyClient.init(client_id=DEFAULT_CONFIG["client_id"],
+                           client_secret=DEFAULT_CONFIG["client_secret"], no_cache=True)
+    try:
+        out = fetch(c)
+    except Exception:
+        # El cliente sin credenciales a veces falla una vez ("Could not get album info"): un reintento
+        out = fetch(c)
+except Exception as e:
+    out = {"error": f"{type(e).__name__}: {e}"}
+print(json.dumps(out))
+'''
 
 
 def _read_text(path, default=''):
@@ -281,6 +340,74 @@ def load_history(kind):
     return known
 
 
+def explain_error(output):
+    """Texto legible para el error de una salida de yt-dlp o spotDL: la explicación de KNOWN_ERRORS
+    si hay una, si no la última línea de error sin el prefijo técnico."""
+    lines = [l.strip() for l in output.splitlines() if l.strip()]
+    errors = [l for l in lines if ERROR_LINE.match(l)] or lines[-1:]
+    for line in reversed(errors):
+        for pattern, explanation in KNOWN_ERRORS:
+            if pattern.search(line):
+                text = explanation.removeprefix('Explicación: ')
+                return text[:1].upper() + text[1:]
+    if not errors:
+        return 'No se pudo leer la información del enlace.'
+    # "ERROR: [youtube] abc: mensaje" -> "mensaje"
+    return re.sub(r'^(ERROR:\s*)?(\[[^\]]+\]\s*)?([\w-]+:\s+)?', '', errors[-1]) or errors[-1]
+
+
+def _is_video_in_list(url):
+    """Enlace de un video dentro de una lista (watch?v=…&list=…): ahí la casilla de playlist decide."""
+    return bool(re.search(r'youtube\.com/watch\?.*\bv=|youtu\.be/[\w-]', url, re.I)
+                and re.search(r'[?&]list=', url))
+
+
+def _thumbnail(info):
+    if info.get('thumbnail'):
+        return info['thumbnail']
+    thumbs = [t for t in info.get('thumbnails') or [] if t.get('url')]
+    # Las de yt-dlp vienen de menor a mayor
+    return thumbs[-1]['url'] if thumbs else ''
+
+
+def summarize_ytdlp(info, url):
+    """Resume el JSON de `yt-dlp -J --flat-playlist` para la tarjeta de vista previa."""
+    music = 'music.youtube.com' in url.lower()
+    if info.get('_type') == 'playlist':
+        entries = [e for e in info.get('entries') or [] if e]
+        first = entries[0] if entries else {}
+        title = info.get('title') or ''
+        return {
+            'type': 'list',
+            # Los álbumes de YouTube Music son listas "Album - Nombre"
+            'listKind': 'album' if music and title.startswith('Album - ') else 'playlist',
+            'source': 'youtube_music' if music else 'youtube',
+            'title': title.removeprefix('Album - ') if music else title,
+            'artist': info.get('uploader') or info.get('channel') or '',
+            'count': info.get('playlist_count') or len(entries),
+            'thumbnail': _thumbnail(info) or _thumbnail(first),
+            'items': [e.get('title') or e.get('id') or '' for e in entries[:PREVIEW_ITEMS]],
+            'ids': [[(e.get('ie_key') or info.get('extractor_key') or '').lower(), e.get('id')]
+                    for e in entries if e.get('id')],
+        }
+    # Los temas de YouTube Music traen artista, álbum y nombre de la canción aparte del título del video
+    track = bool(info.get('track') and (info.get('artist') or info.get('artists')))
+    artists = info.get('artists') or ([info['artist']] if info.get('artist') else [])
+    return {
+        'type': 'item',
+        'source': 'youtube_music' if music or (track and info.get('album')) else
+                  ('youtube' if (info.get('extractor_key') or '').lower().startswith('youtube') else 'other'),
+        'site': info.get('extractor_key') or '',
+        'kind': 'audio' if track else 'video',
+        'title': info.get('track') if track else info.get('title') or '',
+        'artist': ', '.join(artists) if artists else info.get('uploader') or info.get('channel') or '',
+        'album': info.get('album') or '',
+        'duration': info.get('duration') or 0,
+        'thumbnail': _thumbnail(info),
+        'ids': [[(info.get('extractor_key') or '').lower(), info.get('id')]] if info.get('id') else [],
+    }
+
+
 def build_ytdlp_command(o):
     fmt, quality = o['advFormat'], o['quality']
     cmd = [PYTHON, '-m', 'yt_dlp', o['url'], '--newline', '--ignore-errors',
@@ -397,6 +524,10 @@ def _max_version_allowed_by_spotdl(package):
     return None
 
 
+class _PreviewSuperseded(Exception):
+    """La vista previa se descarta porque empezó otra (el usuario cambió el enlace)."""
+
+
 class Api:
     def __init__(self):
         self._window = None
@@ -409,6 +540,10 @@ class Api:
         self._to_retag = []  # (título, ruta, url) del historial a reetiquetar (ver _retag_known)
         self._retag_formats = ()  # extensiones que se pueden reetiquetar en la descarga actual
         self._release_page = ''  # página del último release (ver check_app_update)
+        # Vista previa: independiente de _busy/_lock para no bloquear ni ser bloqueada por una descarga
+        self._preview_lock = threading.Lock()
+        self._preview_gen = 0  # sube con cada consulta; las anteriores se descartan
+        self._preview_procs = []  # procesos de la consulta en curso
 
     def set_window(self, window):
         self._window = window
@@ -685,9 +820,167 @@ class Api:
         return True
 
     def shutdown(self):
-        # Al cerrar la ventana: no volver a llamar a JS y matar la descarga en curso
+        # Al cerrar la ventana: no volver a llamar a JS y matar la descarga y la vista previa en curso
         self._window = None
         self.cancel()
+        self._stop_previews()
+
+    # --- Vista previa ---
+
+    def preview(self, url, use_account=False):
+        """Metadatos del enlace sin descargar nada, para la tarjeta bajo el campo Enlace.
+        pywebview atiende cada llamada en su propio hilo. No usa _busy ni _lock: puede correr
+        durante una descarga. Una consulta nueva corta la anterior (el usuario cambió el enlace).
+        Devuelve {'ok': True, ...} (ver summarize_ytdlp) o {'ok': False, 'error': str}; con
+        'stale': True la reemplazó otra consulta y JS la ignora."""
+        url = (url or '').strip()
+        with self._preview_lock:
+            self._preview_gen += 1
+            gen = self._preview_gen
+        self._stop_previews(keep=gen)
+        if not url:
+            return {'ok': False, 'stale': True, 'error': ''}
+        try:
+            if re.search(r'spotify\.com|^spotify:', url, re.I):
+                result = self._preview_spotify(url, gen)
+            else:
+                result = self._preview_ytdlp(url, gen, use_account)
+        except _PreviewSuperseded:
+            return {'ok': False, 'stale': True, 'error': ''}
+        except subprocess.TimeoutExpired:
+            result = {'ok': False, 'error': 'La consulta tardó demasiado. Puedes descargar igual o reintentar más tarde.'}
+        except Exception as e:
+            result = {'ok': False, 'error': f'No se pudo leer la información del enlace: {e}'}
+        with self._preview_lock:
+            if gen != self._preview_gen:
+                return {'ok': False, 'stale': True, 'error': ''}
+        result['url'] = url
+        return result
+
+    def _stop_previews(self, keep=None):
+        """Mata los procesos de vista previa de consultas distintas de `keep`."""
+        with self._preview_lock:
+            old = [p for g, p in self._preview_procs if g != keep]
+            self._preview_procs = [(g, p) for g, p in self._preview_procs if g == keep]
+        for process in old:
+            if process.poll() is None:
+                self._kill(process)
+
+    def _preview_run(self, cmd, gen):
+        """Ejecuta cmd para la consulta `gen` y devuelve (código, salida). Lanza _PreviewSuperseded
+        si mientras tanto empezó otra consulta y TimeoutExpired si pasa PREVIEW_TIMEOUT."""
+        env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
+        with self._preview_lock:
+            if gen != self._preview_gen:
+                raise _PreviewSuperseded()
+            process = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                       encoding='utf-8', errors='replace', creationflags=NO_WINDOW)
+            self._preview_procs.append((gen, process))
+        try:
+            out, err = process.communicate(timeout=PREVIEW_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            self._kill(process)
+            process.communicate()
+            raise
+        finally:
+            with self._preview_lock:
+                self._preview_procs = [(g, p) for g, p in self._preview_procs if p is not process]
+        with self._preview_lock:
+            if gen != self._preview_gen:
+                raise _PreviewSuperseded()
+        return process.returncode, out, err
+
+    def _ytdlp_info(self, url, gen, use_account, playlist):
+        cmd = [PYTHON, '-m', 'yt_dlp', '-J', '--flat-playlist', '--no-warnings',
+               '--yes-playlist' if playlist else '--no-playlist', url]
+        if use_account and os.path.exists(COOKIES_FILE):
+            cmd += ['--cookies', COOKIES_FILE]
+        code, out, err = self._preview_run(cmd, gen)
+        try:
+            info = json.loads(out) if code == 0 else None
+        except ValueError:
+            info = None
+        if not isinstance(info, dict):
+            return None, explain_error(err or out)
+        return summarize_ytdlp(info, url), ''
+
+    def _preview_ytdlp(self, url, gen, use_account):
+        if not find_spec('yt_dlp'):
+            return {'ok': False, 'error': 'yt-dlp no está instalado.'}
+        if not _is_video_in_list(url):
+            result, error = self._ytdlp_info(url, gen, use_account, playlist=False)
+            if not result:
+                return {'ok': False, 'error': error}
+            self._mark_known(result)
+            return dict(result, ok=True)
+
+        # Video dentro de una lista: se consultan los dos a la vez y JS muestra qué se va a bajar
+        # según la casilla "Bajar la playlist entera"
+        found = {}
+
+        def fetch(key):
+            try:
+                found[key] = self._ytdlp_info(url, gen, use_account, playlist=key == 'list')
+            except subprocess.TimeoutExpired:
+                found[key] = (None, 'La consulta tardó demasiado.')
+            except Exception as e:  # también _PreviewSuperseded: se vuelve a comprobar abajo
+                found[key] = (None, str(e))
+
+        threads = [threading.Thread(target=fetch, args=(key,), daemon=True) for key in ('video', 'list')]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        # Si un hilo cortó porque empezó otra consulta, esta se descarta entera
+        with self._preview_lock:
+            if gen != self._preview_gen:
+                raise _PreviewSuperseded()
+        (video, video_error), (playlist, _) = found.get('video', (None, '')), found.get('list', (None, ''))
+        if not video and not playlist:
+            return {'ok': False, 'error': video_error or 'No se pudo leer la información del enlace.'}
+        if playlist and playlist['type'] == 'list':
+            self._mark_known(playlist)
+        else:
+            playlist = None
+        if not video:
+            # El video falló (p. ej. lo borraron) pero la lista se puede bajar igual
+            return dict(playlist, ok=True, videoError=video_error)
+        self._mark_known(video)
+        return dict(video, ok=True, playlist=playlist)
+
+    def _preview_spotify(self, url, gen):
+        m = SPOTIFY_LINK.search(url)
+        if not m:
+            return {'ok': False, 'error': 'La vista previa reconoce temas, álbumes y playlists de Spotify; '
+                                          'este enlace se puede descargar igual.'}
+        if not find_spec('spotdl'):
+            return {'ok': False, 'error': 'spotDL no está instalado.'}
+        code, out, err = self._preview_run(
+            [PYTHON, '-c', SPOTIFY_PREVIEW_SCRIPT, m.group(1), m.group(2), str(PREVIEW_ITEMS)], gen)
+        lines = out.strip().splitlines()
+        try:
+            data = json.loads(lines[-1]) if lines else {}
+        except ValueError:
+            data = {}
+        if not data or data.get('error'):
+            detail = data.get('error') or (err.strip().splitlines() or ['sin respuesta'])[-1]
+            # El cliente de spotDL falla con KeyError o "not available" cuando el id no existe
+            if re.search(r"KeyError|not available|not found|404", detail, re.I):
+                return {'ok': False, 'error': 'Spotify no encontró ese enlace: puede que no exista o que la playlist sea privada.'}
+            return {'ok': False, 'error': f'No se pudo consultar Spotify ({detail}).'}
+        return dict(data, ok=True, source='spotify', kind='audio', known={})
+
+    @staticmethod
+    def _mark_known(result):
+        """Agrega result['known']: por tipo (audio/video), cuántos elementos ya están en el historial
+        con su archivo existente y la ruta del primero (ver load_history). spotDL no usa el historial."""
+        ids = {tuple(i) for i in result.pop('ids', [])}
+        known = {}
+        for kind in ('audio', 'video'):
+            hits = [entry for key, entry in load_history(kind).items() if key in ids]
+            if hits:
+                known[kind] = {'count': len(hits), 'path': hits[0][1]}
+        result['known'] = known
 
     @staticmethod
     def _kill(process):
@@ -931,6 +1224,10 @@ if __name__ == '__main__':
     web_dir = os.path.join(current_dir, 'web')
     index_path = os.path.join(web_dir, 'index.html')
 
+    # Se abre maximizada: la UI ocupa toda la ventana y aprovecha el espacio (registro, vista previa).
+    # 1000×760 es el tamaño al restaurarla. pywebview anterior a 5 no tiene `maximized`.
+    import inspect
+    extra = {'maximized': True} if 'maximized' in inspect.signature(webview.create_window).parameters else {}
     window = webview.create_window(
         'Music Downloader',
         url=f'file://{index_path}',
@@ -939,7 +1236,9 @@ if __name__ == '__main__':
         width=1000,
         height=760,
         min_size=(440, 560),
-        background_color='#eef0f4'
+        # Mismo color que el fondo de la app (--card en claro) para que no parpadee al abrir
+        background_color='#ffffff',
+        **extra
     )
 
     api.set_window(window)

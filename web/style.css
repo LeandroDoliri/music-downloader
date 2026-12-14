@@ -72,10 +72,6 @@ body {
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
     user-select: none;
     -webkit-user-select: none;
     -webkit-font-smoothing: antialiased;
@@ -96,22 +92,60 @@ button { cursor: pointer; }
     outline-offset: 2px;
 }
 
+/* La app ocupa toda la ventana: sin tarjeta flotante ni márgenes alrededor */
+body { background: var(--card); }
+
 .container {
-    background: var(--card);
     width: 100%;
-    max-width: 480px;
-    margin: auto 0;
-    padding: 28px;
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    min-height: 100vh;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 20px;
-    animation: slideUp 0.4s var(--ease) both;
+    animation: fadeIn 0.3s var(--ease) both;
 }
 
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(12px); }
+/* Logos de plataformas (Font Awesome, ver el sprite en index.html) */
+.brand-icon {
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+.brand.youtube,
+.brand-icon.youtube { color: var(--youtube); }
+.brand.spotify { color: var(--spotify); }
+
+/* Logo dentro de un texto de ayuda (setBrandText en app.js): del alto de la letra, en el color
+   de la marca; la palabra conserva el color del texto para no gritar */
+.brand-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+.brand-inline .brand-icon {
+    height: 1em;
+    width: auto;
+}
+
+.brand-inline.youtube .brand-icon { color: var(--youtube); }
+.brand-inline.spotify .brand-icon { color: var(--spotify); }
+
+.brand-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 /* Header */
@@ -220,6 +254,9 @@ select:disabled {
 }
 
 .source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     position: absolute;
     right: 10px;
     top: 50%;
@@ -245,6 +282,132 @@ select:disabled {
 .source-badge.spotify {
     color: var(--spotify);
     background: color-mix(in srgb, var(--spotify) 12%, transparent);
+}
+
+/* Vista previa del enlace */
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    animation: fadeIn 0.2s var(--ease);
+}
+
+.preview-state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+}
+
+.preview-state .spinner { color: var(--accent); flex-shrink: 0; }
+
+.preview-state.error { align-items: flex-start; line-height: 1.45; }
+.preview-state.error .ph-icon { color: var(--warning); flex-shrink: 0; margin-top: 1px; }
+
+.preview-body {
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+}
+
+.preview-thumb {
+    width: 112px;
+    height: 63px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--surface-hover);
+}
+
+/* Portadas de temas y álbumes: cuadradas */
+.preview-thumb.square { width: 63px; }
+
+.preview-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.preview-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.preview-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: bottom;
+}
+
+.preview-source .brand-icon { width: 14px; height: 13px; }
+.source-badge .brand-icon { width: 14px; height: 13px; }
+
+.preview-meta .src-youtube { color: var(--youtube); }
+.preview-meta .src-spotify { color: var(--spotify); }
+
+.preview-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.preview-sub {
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preview-items {
+    margin: 4px 0 0 18px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.preview-items li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* "y N más": sin número de la lista */
+.preview-items li.more { list-style: none; color: var(--text-faint); }
+
+.preview-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.preview-note .ph-icon { flex-shrink: 0; margin-top: 1px; color: var(--info); }
+.preview-note.known .ph-icon { color: var(--success); }
+
+.preview-note span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 /* Selector segmentado Audio / Video */
@@ -819,7 +982,8 @@ select:disabled {
     align-items: center;
     gap: 12px;
     padding-top: 14px;
-    margin-top: -4px;
+    /* Pegado al borde inferior aunque sobre alto */
+    margin-top: auto;
     border-top: 1px solid var(--border);
     font-size: 11.5px;
     color: var(--text-faint);
@@ -905,21 +1069,18 @@ select:disabled {
 
 /* Escritorio: descarga a la izquierda, opciones siempre visibles a la derecha */
 @media (min-width: 860px) {
-    body {
-        padding: 24px;
-        align-items: center;
-    }
-
     .container {
-        max-width: 1040px;
-        padding: 28px 32px;
+        padding: 24px 32px;
         gap: 24px;
     }
 
+    /* Ocupa todo el alto: el registro de la descarga (columna izquierda) se estira con la ventana.
+       Las opciones no ganan nada con más ancho: se quedan entre 340 y 520 px y el resto va a la descarga. */
     .layout {
+        flex: 1;
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        gap: 28px;
+        grid-template-columns: minmax(0, 1fr) clamp(340px, 38%, 520px);
+        gap: 32px;
         align-items: stretch;
     }
 
